@@ -1,5 +1,5 @@
-const CACHE='sonar-pocket-v0.4';
-const FILES=['./','./index.html','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='sonar-pocket-suite-v1.0';
+const FILES=['./','./index.html','./audio.html','./drumtune/','./drumtune/index.html','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('sonar-pocket-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(caches.open(CACHE).then(async c=>{const hit=await c.match(e.request);if(hit)return hit;try{return await fetch(e.request)}catch(err){if(e.request.mode==='navigate'){const fallback=await c.match('./index.html');if(fallback)return fallback}return Response.error()}}))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin||!e.request.url.startsWith(self.registration.scope))return;e.respondWith(caches.open(CACHE).then(async c=>{if(e.request.mode==='navigate'){try{const response=await fetch(e.request);if(response.ok)await c.put(e.request,response.clone());return response}catch(err){return await c.match(e.request,{ignoreSearch:true})||await c.match('./index.html')||Response.error()}}const hit=await c.match(e.request);return hit||fetch(e.request)}))});
