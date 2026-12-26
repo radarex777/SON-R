@@ -119,9 +119,35 @@ function calcDelay(){
   $('delayDetail').textContent='Velocidad: '+c.toFixed(2)+' m/s · Diferencia de recorrido: '+(main-fill).toFixed(2)+' m · Retardo geométrico: '+geom.toFixed(2)+' ms';
 }
 for(const id of delayIds)$(id).addEventListener('input',calcDelay);
+// The native shell supplies real ARKit measurements, never simulated values.
+const lidarButton=$('lidarMeasure'),lidarStatus=$('lidarStatus');
+const nativeLidar=window.sonrNative?.lidar===true && !!window.webkit?.messageHandlers?.sonrLidar;
+if(nativeLidar){lidarButton.disabled=false;lidarStatus.textContent='Mide el principal y el refuerzo desde el mismo punto de escucha. Rango operativo orientativo: 0.25–5 m.';}
+else if(window.sonrNative){lidarStatus.textContent='Este dispositivo no admite LiDAR de escena. Introduce las distancias manualmente.';}
+function validLidarDistance(n){return typeof n==='number' && Number.isFinite(n) && n>=0.25 && n<=5;}
+window.sonrNativeLidarResult=function(result){
+  lidarButton.disabled=!nativeLidar;
+  if(!nativeLidar || !result || !validLidarDistance(result.main) || !validLidarDistance(result.fill)){
+    lidarStatus.textContent='Medición no aplicada. Se conservan los valores anteriores.';return;
+  }
+  $('distMain').value=result.main.toFixed(2); $('distFill').value=result.fill.toFixed(2);
+  calcDelay();lidarStatus.textContent='Distancias LiDAR aplicadas. Retardo geométrico estimado; verifica fase y latencia con una medición acústica.';
+};
+window.sonrNativeLidarStatus=function(message){
+  lidarButton.disabled=!nativeLidar;lidarStatus.textContent=String(message);
+};
+lidarButton.addEventListener('click',async()=>{
+  if(!nativeLidar || starting)return;
+  lidarButton.disabled=true;lidarStatus.textContent='Abriendo cámara LiDAR…';
+  try{
+    if(running)await stop('Micrófono detenido para usar LiDAR.');
+    window.webkit.messageHandlers.sonrLidar.postMessage('measure');
+  }catch(e){window.sonrNativeLidarStatus('No fue posible abrir LiDAR. Introduce las distancias manualmente.');}
+});
+
 calcDelay();
 
-$('start').onclick=start;$('stop').onclick=()=>stop();$('mode').onchange=()=>{holdValues=[];curve=[];if(running)prepareBins();draw();updateMarker()};$('hold').onclick=()=>{held=!held;holdValues=[];$('hold').textContent='Picos: '+(held?'sí':'no');draw()};$('cal').onclick=()=>{const ref=+$('reference').value;if(!running||!captureKey||!Number.isFinite(ref)||ref<40||ref>120||calSamples.length<15||performance.now()-calSamples[0].t<2500||performance.now()-calSamples[calSamples.length-1].t>250||performance.now()<peakUntil){$('status').textContent='Mantén una referencia estable unos 3 segundos, sin saturación, y escribe entre 40 y 120 dB.';return}const level=dbp(calSamples.reduce((a,b)=>a+b.p,0)/calSamples.length);offset=ref-level;calProfiles[captureKey]=offset;persist('sonar-cal-profiles-v3',JSON.stringify(calProfiles));syncCal();$('status').textContent='Calibración aplicada a nivel estimado.'};$('resetcal').onclick=()=>{offset=null;if(captureKey){delete calProfiles[captureKey];persist('sonar-cal-profiles-v3',JSON.stringify(calProfiles))}else{$('status').textContent='Inicia una entrada para borrar su calibración.'}syncCal()};$('save').onclick=()=>{if(!curve.length)return;saves.unshift({id:Date.now(),date:Date.now(),curve:curve.map(x=>x.slice()),mode:+$('mode').value});saves=saves.slice(0,30);persist('sonar-saves',JSON.stringify(saves));list()};$('clearcompare').onclick=()=>{comparison=null;$('compare').textContent='';draw()};window.addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stop('Captura detenida al salir de la app.')});window.addEventListener('pagehide',()=>{if(running)stop()});syncCal();list();resize();refreshMics();if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});return navigator.serviceWorker.ready}).then(()=>{$('offline').textContent='Caché offline lista'}).catch(()=>{$('offline').textContent='Offline no disponible'})}else $('offline').textContent='Offline no disponible';
+$('start').onclick=start;$('stop').onclick=()=>stop();$('mode').onchange=()=>{holdValues=[];curve=[];if(running)prepareBins();draw();updateMarker()};$('hold').onclick=()=>{held=!held;holdValues=[];$('hold').textContent='Picos: '+(held?'sí':'no');draw()};$('cal').onclick=()=>{const ref=+$('reference').value;if(!running||!captureKey||!Number.isFinite(ref)||ref<40||ref>120||calSamples.length<15||performance.now()-calSamples[0].t<2500||performance.now()-calSamples[calSamples.length-1].t>250||performance.now()<peakUntil){$('status').textContent='Mantén una referencia estable unos 3 segundos, sin saturación, y escribe entre 40 y 120 dB.';return}const level=dbp(calSamples.reduce((a,b)=>a+b.p,0)/calSamples.length);offset=ref-level;calProfiles[captureKey]=offset;persist('sonar-cal-profiles-v3',JSON.stringify(calProfiles));syncCal();$('status').textContent='Calibración aplicada a nivel estimado.'};$('resetcal').onclick=()=>{offset=null;if(captureKey){delete calProfiles[captureKey];persist('sonar-cal-profiles-v3',JSON.stringify(calProfiles))}else{$('status').textContent='Inicia una entrada para borrar su calibración.'}syncCal()};$('save').onclick=()=>{if(!curve.length)return;saves.unshift({id:Date.now(),date:Date.now(),curve:curve.map(x=>x.slice()),mode:+$('mode').value});saves=saves.slice(0,30);persist('sonar-saves',JSON.stringify(saves));list()};$('clearcompare').onclick=()=>{comparison=null;$('compare').textContent='';draw()};window.addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stop('Captura detenida al salir de la app.')});window.addEventListener('pagehide',()=>{if(running)stop()});syncCal();list();resize();refreshMics();if(window.sonrNative){$('offline').textContent='Offline · recursos locales'}else if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});return navigator.serviceWorker.ready}).then(()=>{$('offline').textContent='Caché offline lista'}).catch(()=>{$('offline').textContent='Offline no disponible'})}else $('offline').textContent='Offline no disponible';
 
 /* SON-R v0.4 — System Tuning. Independent 1/3-octave analyzer. */
 (function(){

@@ -1,5 +1,10 @@
 # SON-R · registro de versiones
 
+## v0.4 / Suite v1.1 (2026-12-26, experimental)
+- Medición LiDAR integrada en Sonido → Delay; usa el módulo nativo ARKit para completar las dos distancias de la calculadora existente.
+- Proyecto iOS nativo de la misma suite con recursos web incluidos; Safari y equipos no compatibles conservan entrada manual.
+- No se ha compilado ni probado aún en un iPhone físico; revisar permisos, audio y guardado antes de usar en eventos.
+
 ## v0.3 (2026-12-07)
 - Selector de entradas realmente enumeradas por el navegador; diagnóstico de ajustes de captura, procesamiento, frecuencia, canales y resolución FFT.
 - Solicitud de mono, 48 kHz y desactivación de DSP de voz; sin garantía de acceso físico individual o audio crudo en Safari. No se usa cámara.
