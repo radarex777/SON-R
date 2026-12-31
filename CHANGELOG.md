@@ -28,3 +28,11 @@
 
 ## v0.1
 - Captura de micrófono, RTA/FFT, nivel RMS/pico, calibración y comparación de curvas locales.
+
+
+## Suite 1.3 / Sonido 0.6 — Acoustic Lab
+- Nuevo acceso desde Sonido, caché PWA actualizada. No requiere interfaz para medir con ruido rosa externo o barrido reproducido por la PA.
+- Perfil genérico iPhone experimental opcional (sin compensación por defecto), importación Hz/dB, diagnóstico de ruta y procesamiento, compensación independiente para las gráficas previas.
+- Barrido de referencia WAV, sincronización por marcas, captura AudioWorklet y deconvolución en Worker; impulso, fase relativa y RT60 orientativo cuando los datos lo permiten.
+- Fondo, promedio espacial, curvas objetivo personalizables, antes/después, filtros PEQ conservadores, exportación CSV y comparación A/B/A+B. Sin ajustes automáticos en la mesa o procesador.
+- Mantiene acoples en vivo, delay/LiDAR, SPL y DrumTune. Pendiente validación acústica física del micrófono interno y Safari real.
