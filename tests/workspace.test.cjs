@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'../audio.html'),'utf8'),script=fs.readFileSync(path.join(__dirname,'../workspace.js'),'utf8');
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
+class E{constructor(dataset={}){this.dataset=dataset;this.hidden=false;this.attrs={};this.listeners={};this.textContent=''}setAttribute(k,v){this.attrs[k]=v}addEventListener(k,f){this.listeners[k]=f}}
+const views=['en-vivo','ajuste','alinear','sesiones'],steps=['medir','resultados'],els=new Map(ids.map(id=>[id,new E()])),nav=views.map(view=>new E({view})),segments=steps.map(adjust=>new E({adjust}));
+const loc={hash:'#ajuste-resultados'},listeners={},events=[];let busy=false,prepared=false,sweepError='';
+const win={sonrLab:{isBusy:()=>busy,refresh(){},prepareAfter:()=>{prepared=true;return true},prepareSweep:()=>sweepError},sonrTuningBusy:()=>false,scrollTo(){},dispatchEvent(e){events.push(e.type)},addEventListener(k,f){listeners[k]=f}};
+const document={getElementById:id=>els.get(id),querySelectorAll:s=>s.startsWith('.bottomnav')?nav:s==='[data-adjust]'?segments:[]};
+const history={pushState(a,b,h){loc.hash=h},replaceState(a,b,h){loc.hash=h}};
+vm.runInNewContext(script,{window:win,document,location:loc,history,requestAnimationFrame:f=>{f();return 1},Event:class{constructor(type){this.type=type}},setTimeout:()=>1,clearTimeout(){}});
+assert.equal(win.sonrWorkspaceView,'ajuste');assert.equal(els.get('adjust-resultados').hidden,false);assert.equal(els.get('view-en-vivo').hidden,true);
+els.get('goVerify').listeners.click();assert.ok(prepared);assert.equal(els.get('adjust-medir').hidden,false);
+busy=true;nav[2].listeners.click();assert.equal(win.sonrWorkspaceView,'ajuste');assert.match(els.get('workspaceMessage').textContent,/medición activa/);
+loc.hash='#sesiones';listeners.hashchange();assert.equal(loc.hash,'#ajuste');
+busy=false;nav[2].listeners.click();assert.equal(win.sonrWorkspaceView,'alinear');
+sweepError='Archiva primero';els.get('goSweep').listeners.click();assert.equal(win.sonrWorkspaceView,'sesiones');assert.equal(els.get('workspaceMessage').textContent,sweepError);
+sweepError='';nav[2].listeners.click();els.get('goSweep').listeners.click();assert.equal(win.sonrWorkspaceView,'ajuste');assert.equal(els.get('adjust-medir').hidden,false);
+assert.ok(events.includes('resize'));assert.ok(html.includes('src="workspace.js?v=14"'));
+const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');assert.ok(sw.includes("'./workspace.js?v=14'"));assert.ok(sw.includes("'./acoustic-ui.mjs?v=14'"));assert.ok(fs.readFileSync(path.join(__dirname,'../acoustic.html'),'utf8').includes('audio.html#ajuste'));
+console.log('Workspace: one document, unique IDs, deep links, workflow navigation, busy guard, old route and offline cache: OK');

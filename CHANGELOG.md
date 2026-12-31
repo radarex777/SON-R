@@ -36,3 +36,10 @@
 - Barrido de referencia WAV, sincronización por marcas, captura AudioWorklet y deconvolución en Worker; impulso, fase relativa y RT60 orientativo cuando los datos lo permiten.
 - Fondo, promedio espacial, curvas objetivo personalizables, antes/después, filtros PEQ conservadores, exportación CSV y comparación A/B/A+B. Sin ajustes automáticos en la mesa o procesador.
 - Mantiene acoples en vivo, delay/LiDAR, SPL y DrumTune. Pendiente validación acústica física del micrófono interno y Safari real.
+
+## Suite 1.4 / Sonido 0.7 — Estación compacta
+- Una única página de audio con navegación persistente: En vivo, Ajustar PA, Alinear y Sesiones. Los ajustes avanzados se despliegan bajo demanda.
+- Flujo Medir / resultados / verificar, con captura de micrófono compartida entre RTA y laboratorio y compensación común. Se bloquea el cambio de área mientras hay una medición en curso.
+- Biblioteca de sesiones por recinto/proyecto: archivar, restaurar, exportar y eliminar explícitamente. Migración de los puntos anteriores; almacenamiento transaccional para no vaciar la sesión si falla la cuota.
+- RTA guardado y System Tuning clásico permanecen accesibles desde Sesiones; el enlace anterior Acoustic Lab redirige al ajuste. Caché PWA actualizada.
+- Pruebas DSP existentes y pruebas de arnés DOM/AudioWorklet de navegación, archivo, migración y captura compartida. Pendiente validación de apariencia y captura física en Safari.
