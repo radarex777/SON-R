@@ -1,5 +1,11 @@
 # SON-R · registro de versiones
 
+## v0.5 / Suite v1.2 (2026-12-31)
+- Monitor de acoples potenciales en vivo: AudioWorklet, FFT Hann 8192, seguimiento de frecuencia, contraste espectral, persistencia, crecimiento y relaciones armónicas.
+- Marcadores en RTA/FFT, selección táctil de frecuencia, y trazos históricos en espectrograma. Sensibilidad rápida, equilibrada o selectiva.
+- El micrófono no se monitoriza por los altavoces; salida del worklet en silencio con ganancia cero adicional. El RTA continúa si AudioWorklet no está disponible.
+- Caché offline y recursos para el target nativo actualizados. Detección orientativa: tonos musicales sostenidos también pueden generar alertas. Pendiente prueba física en Safari y en un PA.
+
 ## v0.4 / Suite v1.1 (2026-12-26, experimental)
 - Medición LiDAR integrada en Sonido → Delay; usa el módulo nativo ARKit para completar las dos distancias de la calculadora existente.
 - Proyecto iOS nativo de la misma suite con recursos web incluidos; Safari y equipos no compatibles conservan entrada manual.
